@@ -1,1 +1,163 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blankyhub Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f5f5f5;color:#222;font-family:Arial}
+main{max-width:650px;margin:auto}
+h2{text-align:center}
+.card{background:white;padding:18px;border-radius:12px;margin:15px 0}
+input,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{padding:12px 17px;border:0;border-radius:8px;background:#111;color:white;margin:5px 3px}
+.danger{background:#b3261e}
+.secondary{background:#555}
+.item{padding:14px 0;border-top:1px solid #eee}
+.item img{width:65px;height:65px;object-fit:cover;float:right;border-radius:8px}
+#panel{display:none}
+</style>
+</head>
+<body>
+<main>
+<h2>Blankyhub Admin</h2>
+<section class="card" id="login">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginAdmin()">Login</button>
+<p id="loginMsg"></p>
+</section>
+
+<section id="panel">
+<div class="card">
+<h3 id="heading">Add New Product</h3>
+<input id="name" placeholder="Product Name">
+<input id="price" type="number" placeholder="Price ₹">
+<input id="image" placeholder="Product Image URL">
+<input id="category" placeholder="Category">
+<textarea id="description" placeholder="Product Description"></textarea>
+<button onclick="saveProduct()">Save Product</button>
+<button class="secondary" onclick="resetForm()">Clear</button>
+<p id="msg"></p>
+</div>
+<div class="card">
+<h3>Your Products</h3>
+<div id="products">Loading...</div>
+</div>
+<button class="danger" onclick="logoutAdmin()">Logout</button>
+</section>
+</main>
+
+<script>
+const URL="https://ciqhlbcjhfswfwbapkhy.supabase.co";
+const KEY="sb_publishable_atI14_vy_3bxpvuelxKhqw_mhPmYLrq";
+const db=supabase.createClient(URL,KEY);
+let editingId=null;
+
+async function loginAdmin(){
+const {error}=await db.auth.signInWithPassword({
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+});
+document.getElementById("loginMsg").textContent=error?error.message:"Login successful";
+if(!error)showPanel();
+}
+
+function showPanel(){
+document.getElementById("login").style.display="none";
+document.getElementById("panel").style.display="block";
+loadProducts();
+}
+
+async function logoutAdmin(){
+await db.auth.signOut();
+location.reload();
+}
+
+async function loadProducts(){
+const box=document.getElementById("products");
+box.textContent="Loading...";
+const {data,error}=await db.from("Products").select("*").order("created_at",{ascending:false});
+if(error){box.textContent=error.message;return;}
+box.innerHTML="";
+if(!data.length){box.textContent="No products yet.";return;}
+data.forEach(p=>{
+const div=document.createElement("div");
+div.className="item";
+const title=document.createElement("b");
+title.textContent=p.name;
+const price=document.createElement("p");
+price.textContent="₹"+p.price;
+div.append(title,price);
+if(p.image){
+const img=document.createElement("img");
+img.src=p.image;
+img.alt=p.name;
+div.prepend(img);
+}
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="Edit";
+edit.onclick=()=>editProduct(p);
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+del.onclick=()=>deleteProduct(p.id);
+div.append(edit,del);
+box.append(div);
+});
+}
+
+async function saveProduct(){
+const product={
+name:document.getElementById("name").value.trim(),
+price:Number(document.getElementById("price").value),
+image:document.getElementById("image").value.trim(),
+category:document.getElementById("category").value.trim(),
+description:document.getElementById("description").value.trim()
+};
+if(!product.name||!product.price){
+document.getElementById("msg").textContent="Enter product name and price.";
+return;
+}
+const result=editingId
+?await db.from("Products").update(product).eq("id",editingId)
+:await db.from("Products").insert([product]);
+document.getElementById("msg").textContent=result.error?result.error.message:"Product saved!";
+if(!result.error){resetForm();loadProducts();}
+}
+
+function editProduct(p){
+editingId=p.id;
+["name","price","image","category","description"].forEach(k=>{
+document.getElementById(k).value=p[k]||"";
+});
+document.getElementById("heading").textContent="Edit Product";
+window.scrollTo(0,0);
+}
+
+async function deleteProduct(id){
+if(!confirm("Delete this product?"))return;
+const {error}=await db.from("Products").delete().eq("id",id);
+if(error)alert(error.message);
+else loadProducts();
+}
+
+function resetForm(){
+editingId=null;
+["name","price","image","category","description"].forEach(k=>document.getElementById(k).value="");
+document.getElementById("heading").textContent="Add New Product";
+document.getElementById("msg").textContent="";
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session)showPanel();
+});
+</script>
+</body>
+</html>
+
