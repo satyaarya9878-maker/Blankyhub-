@@ -9,173 +9,44 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Blankyhub">
-
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-
 <title>Blankyhub | Fashion Store</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f7f7f7;
- color:#171717;
-}
-
-header{
- background:#111;
- color:white;
- padding:20px;
- text-align:center;
-}
-
-header h1{
- letter-spacing:4px;
- margin:5px;
-}
-
-nav{
- background:white;
- padding:15px;
- text-align:center;
- position:sticky;
- top:0;
- z-index:5;
-}
-
-nav a{
- color:#111;
- text-decoration:none;
- margin:0 10px;
- font-weight:bold;
-}
-
-.hero{
- background:#171717;
- color:white;
- text-align:center;
- padding:55px 15px;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f7f7f7;color:#171717}
+header{background:#111;color:white;padding:20px;text-align:center}
+header h1{letter-spacing:4px;margin:5px}
+nav{background:white;padding:15px;text-align:center;position:sticky;top:0;z-index:5}
+nav a{color:#111;text-decoration:none;margin:0 10px;font-weight:bold}
+.hero{background:#171717;color:white;text-align:center;padding:55px 15px}
 .hero h2{font-size:32px}
-
-.hero button,.buy{
- background:#111;
- color:white;
- border:0;
- padding:12px 20px;
- border-radius:5px;
- cursor:pointer;
-}
-
-.hero button{
- background:white;
- color:#111;
-}
-
+.hero button,.buy{background:#111;color:white;border:0;padding:12px 20px;border-radius:5px;cursor:pointer}
+.hero button{background:white;color:#111}
 section{padding:25px 15px}
-
 h2{text-align:center}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:15px;
- max-width:900px;
- margin:auto;
-}
-
-.item{
- background:white;
- padding:12px;
- border-radius:10px;
- text-align:center;
-}
-
-/* Front and back photo swipe gallery */
-.gallery{
- display:flex;
- overflow-x:auto;
- scroll-snap-type:x mandatory;
- gap:8px;
- scrollbar-width:none;
- -webkit-overflow-scrolling:touch;
-}
-
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:900px;margin:auto}
+.item{background:white;padding:12px;border-radius:10px;text-align:center}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gallery::-webkit-scrollbar{display:none}
-
-.gallery img{
- flex:0 0 100%;
- width:100%;
- height:210px;
- object-fit:cover;
- border-radius:7px;
- scroll-snap-align:start;
-}
-
+.gallery img{flex:0 0 100%;width:100%;height:210px;object-fit:cover;border-radius:7px;scroll-snap-align:start}
 .item p{color:#555}
-
-.price{
- font-weight:bold;
- font-size:18px;
-}
-
+.price{font-weight:bold;font-size:18px}
 .buy{width:100%}
-
-#cart,#order{
- max-width:600px;
- margin:20px auto;
- background:white;
- padding:20px;
- border-radius:10px;
-}
-
-input,textarea{
- width:100%;
- padding:13px;
- margin:8px 0;
- border:1px solid #ccc;
- border-radius:5px;
- font-size:15px;
-}
-
-.submit{
- width:100%;
- background:#111;
- color:white;
- padding:15px;
- border:0;
- border-radius:5px;
- font-size:16px;
-}
-
-footer{
- background:#111;
- color:white;
- text-align:center;
- padding:25px;
- margin-top:30px;
-}
-
-.status{
- text-align:center;
- padding:20px;
- color:#555;
-}
-
-@media(min-width:650px){
- .grid{grid-template-columns:repeat(3,1fr)}
-}
+#cart,#order{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:10px}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:5px;font-size:15px}
+.submit{width:100%;background:#111;color:white;padding:15px;border:0;border-radius:5px;font-size:16px;cursor:pointer}
+.submit:disabled{opacity:.6;cursor:not-allowed}
+footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
+.status{text-align:center;padding:20px;color:#555}
+#result{text-align:center;line-height:1.6}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 
 <body>
-
 <header>
 <h1 id="brandLogo">BLANKYHUB</h1>
 <p>YOUR FASHION DESTINATION</p>
@@ -216,15 +87,13 @@ footer{
 <section id="order">
 <h2>📦 CUSTOMER DETAILS</h2>
 <p>Fill your details to submit your order.</p>
-
 <form id="orderForm">
-<input id="customerName" placeholder="Your Full Name" required>
-<input id="phone" type="tel" placeholder="Your Mobile Number" required>
+<input id="customerName" type="text" placeholder="Your Full Name" required>
+<input id="phone" type="tel" inputmode="tel" placeholder="Your Mobile Number" required>
 <textarea id="address" placeholder="Full Delivery Address" required></textarea>
-<button class="submit" type="submit">SUBMIT ORDER</button>
+<button class="submit" id="submitButton" type="submit">SUBMIT ORDER</button>
 </form>
-
-<p id="result"></p>
+<p id="result" role="status"></p>
 </section>
 
 <footer>
@@ -236,18 +105,15 @@ footer{
 <script>
 const SUPABASE_URL="https://ciqhlbcjhfswfwbapkhy.supabase.co";
 const SUPABASE_KEY="sb_publishable_atI14_vy_3bxpvuelxKhqw_mhPmYLrq";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let cart=[];
 
 async function loadProducts(){
-
  const loading=document.getElementById("loading");
  loading.textContent="Loading products...";
 
- const {data,error}=await db
-  .from("Products")
+ const {data,error}=await db.from("Products")
   .select("id,name,price,image,back_image,category,description")
   .order("created_at",{ascending:false});
 
@@ -258,7 +124,6 @@ async function loadProducts(){
 
  const clothes=document.getElementById("clothesGrid");
  const shoes=document.getElementById("shoesGrid");
-
  clothes.replaceChildren();
  shoes.replaceChildren();
 
@@ -268,40 +133,26 @@ async function loadProducts(){
  }
 
  data.forEach(product=>{
-
   const category=(product.category||"").toLowerCase();
-
-  const isShoe=
-   category.includes("shoe") ||
-   category.includes("footwear");
+  const isShoe=category.includes("shoe") || category.includes("footwear");
 
   const card=document.createElement("div");
   card.className="item";
 
-  /* Product photo gallery */
   const gallery=document.createElement("div");
   gallery.className="gallery";
 
   const frontImg=document.createElement("img");
   frontImg.src=product.image || "https://placehold.co/400x300?text=Blankyhub";
-  frontImg.alt=(product.name || "Product")+" front view";
-
-  frontImg.onerror=()=>{
-   frontImg.src="https://placehold.co/400x300?text=Image";
-  };
-
+  frontImg.alt=(product.name||"Product")+" front view";
+  frontImg.onerror=()=>{frontImg.src="https://placehold.co/400x300?text=Image";};
   gallery.append(frontImg);
 
   if(product.back_image){
-
    const backImg=document.createElement("img");
    backImg.src=product.back_image;
-   backImg.alt=(product.name || "Product")+" back view";
-
-   backImg.onerror=()=>{
-    backImg.src="https://placehold.co/400x300?text=Image";
-   };
-
+   backImg.alt=(product.name||"Product")+" back view";
+   backImg.onerror=()=>{backImg.src="https://placehold.co/400x300?text=Image";};
    gallery.append(backImg);
   }
 
@@ -309,7 +160,7 @@ async function loadProducts(){
   title.textContent=product.name;
 
   const desc=document.createElement("p");
-  desc.textContent=product.description || "";
+  desc.textContent=product.description||"";
 
   const price=document.createElement("p");
   price.className="price";
@@ -318,58 +169,48 @@ async function loadProducts(){
   const button=document.createElement("button");
   button.className="buy";
   button.textContent="Add to Cart";
-
-  button.addEventListener("click",()=>{
-   add(product.name,Number(product.price));
-  });
+  button.addEventListener("click",()=>add(product));
 
   card.append(gallery,title,desc,price,button);
-
-  if(isShoe){
-   shoes.append(card);
-  }else{
-   clothes.append(card);
-  }
-
+  if(isShoe){shoes.append(card);}else{clothes.append(card);}
  });
 
  loading.textContent=data.length+" products available";
 }
 
-function add(name,price){
- cart.push({name,price});
+function add(product){
+ cart.push({
+  id:product.id,
+  name:product.name,
+  price:Number(product.price),
+  quantity:1
+ });
  showCart();
 }
 
 function showCart(){
-
  const box=document.getElementById("cartItems");
  box.replaceChildren();
-
  document.getElementById("count").textContent=cart.length;
 
  if(cart.length===0){
   box.textContent="Your cart is empty.";
  }else{
-
   cart.forEach((item,index)=>{
-
    const row=document.createElement("p");
    row.textContent=item.name+" - ₹"+item.price+" ";
 
    const btn=document.createElement("button");
    btn.textContent="Remove";
-
+   btn.type="button";
    btn.onclick=()=>removeItem(index);
 
    row.append(btn);
    box.append(row);
-
   });
  }
 
- const total=cart.reduce((sum,item)=>sum+item.price,0);
-
+ const total=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
  document.getElementById("total").textContent="Total: ₹"+total;
 }
 
@@ -378,19 +219,66 @@ function removeItem(index){
  showCart();
 }
 
-document.getElementById("orderForm").addEventListener("submit",function(e){
-
+document.getElementById("orderForm").addEventListener("submit",async function(e){
  e.preventDefault();
 
+ const result=document.getElementById("result");
+ const submitButton=document.getElementById("submitButton");
+
  if(cart.length===0){
-  alert("Please add a product to your cart first.");
+  result.textContent="Please add a product to your cart first.";
   return;
  }
 
- document.getElementById("result").textContent=
- "Thank you "+document.getElementById("customerName").value+
- "! Your order form is ready. Automatic order notifications will be connected after backend setup.";
+ const customerName=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const address=document.getElementById("address").value.trim();
 
+ if(!customerName || !phone || !address){
+  result.textContent="Please fill all customer details.";
+  return;
+ }
+
+ const items=cart.map(item=>({
+  product_id:item.id,
+  name:item.name,
+  price:item.price,
+  quantity:item.quantity
+ }));
+
+ const total=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+
+ submitButton.disabled=true;
+ submitButton.textContent="SUBMITTING...";
+ result.textContent="Please wait, submitting your order...";
+
+ try{
+  const {error}=await db.from("Orders").insert([{
+   customer_name:customerName,
+   phone:phone,
+   address:address,
+   items:items,
+   total:total,
+   status:"Pending"
+  }]);
+
+  if(error){
+   throw error;
+  }
+
+  result.textContent="✓ Thank you "+customerName+"! Your order has been successfully submitted to Blankyhub. Our team will contact you soon.";
+
+  cart=[];
+  showCart();
+  document.getElementById("orderForm").reset();
+
+ }catch(error){
+  console.error("Order submission error:",error);
+  result.textContent="Order could not be submitted: "+(error.message||"Please try again.");
+ }finally{
+  submitButton.disabled=false;
+  submitButton.textContent="SUBMIT ORDER";
+ }
 });
 
 /* Hidden Admin Shortcut */
@@ -398,9 +286,7 @@ let logoTapCount=0;
 let logoTapTimer;
 
 document.getElementById("brandLogo").addEventListener("click",()=>{
-
  logoTapCount++;
-
  clearTimeout(logoTapTimer);
 
  if(logoTapCount>=5){
@@ -409,29 +295,19 @@ document.getElementById("brandLogo").addEventListener("click",()=>{
   return;
  }
 
- logoTapTimer=setTimeout(()=>{
-  logoTapCount=0;
- },1800);
-
+ logoTapTimer=setTimeout(()=>{logoTapCount=0;},1800);
 });
 
 loadProducts();
 
 /* Blankyhub PWA registration */
 if("serviceWorker" in navigator){
-
  window.addEventListener("load",()=>{
-
-  navigator.serviceWorker
-   .register("./service-worker.js")
-   .catch(error=>{
-    console.log("Service worker registration failed:",error);
-   });
-
+  navigator.serviceWorker.register("./service-worker.js").catch(error=>{
+   console.log("Service worker registration failed:",error);
+  });
  });
-
 }
 </script>
-
 </body>
 </html>
