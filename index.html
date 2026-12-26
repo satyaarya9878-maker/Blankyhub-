@@ -27,7 +27,7 @@ nav a{color:#111;text-decoration:none;margin:0 10px;font-weight:bold}
 .hero{background:#171717;color:white;text-align:center;padding:55px 15px}
 .hero h2{font-size:32px}
 .hero button,.buy{background:#111;color:white;border:0;padding:12px 20px;border-radius:5px;cursor:pointer}
-.hero button{background:white;color:#111}
+.hero butt on{background:white;color:#111}
 section{padding:25px 15px}
 h2{text-align:center}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:900px;margin:auto}
@@ -244,7 +244,25 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
  "! Your order form is ready. Automatic order notifications will be connected after backend setup.";
 
 });
+/* Hidden Admin Shortcut */
+let logoTapCount = 0;
+let logoTapTimer;
 
+document.getElementById("brandLogo").addEventListener("click", () => {
+  logoTapCount++;
+
+  clearTimeout(logoTapTimer);
+
+  if (logoTapCount >= 5) {
+    logoTapCount = 0;
+    window.location.href = "./admin.html";
+    return;
+  }
+
+  logoTapTimer = setTimeout(() => {
+    logoTapCount = 0;
+  }, 1800);
+});
 loadProducts();
 
 /* Blankyhub PWA registration */
