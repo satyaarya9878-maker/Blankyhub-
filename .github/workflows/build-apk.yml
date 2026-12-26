@@ -1,3 +1,4 @@
+
 name: Build Blankyhub APK
 
 on:
@@ -33,10 +34,7 @@ jobs:
 
       - name: Check Android project ZIP
         run: |
-          if [ ! -f "BlankyhubAdmin_Android_Project.zip" ]; then
-            echo "ERROR: Android project ZIP not found in repository root."
-            exit 1
-          fi
+          test -f BlankyhubAdmin_Android_Project.zip
 
       - name: Extract Android project
         run: |
@@ -48,6 +46,11 @@ jobs:
           test -f appsrc/settings.gradle
           test -f appsrc/app/build.gradle
           test -f appsrc/app/src/main/AndroidManifest.xml
+
+      - name: Fix JVM target compatibility
+        run: |
+          sed -i '/android {/a\    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }' appsrc/app/build.gradle
+          sed -i '/plugins {/a\    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {\n        kotlinOptions.jvmTarget = "17"\n    }' appsrc/app/build.gradle
 
       - name: Build Debug APK
         run: |
@@ -61,3 +64,4 @@ jobs:
           path: appsrc/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+          
