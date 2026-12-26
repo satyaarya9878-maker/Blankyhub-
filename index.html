@@ -19,29 +19,158 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f7f7f7;color:#171717}
-header{background:#111;color:white;padding:20px;text-align:center}
-header h1{letter-spacing:4px;margin:5px}
-nav{background:white;padding:15px;text-align:center;position:sticky;top:0;z-index:5}
-nav a{color:#111;text-decoration:none;margin:0 10px;font-weight:bold}
-.hero{background:#171717;color:white;text-align:center;padding:55px 15px}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f7f7;
+ color:#171717;
+}
+
+header{
+ background:#111;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+
+header h1{
+ letter-spacing:4px;
+ margin:5px;
+}
+
+nav{
+ background:white;
+ padding:15px;
+ text-align:center;
+ position:sticky;
+ top:0;
+ z-index:5;
+}
+
+nav a{
+ color:#111;
+ text-decoration:none;
+ margin:0 10px;
+ font-weight:bold;
+}
+
+.hero{
+ background:#171717;
+ color:white;
+ text-align:center;
+ padding:55px 15px;
+}
+
 .hero h2{font-size:32px}
-.hero button,.buy{background:#111;color:white;border:0;padding:12px 20px;border-radius:5px;cursor:pointer}
-.hero butt on{background:white;color:#111}
+
+.hero button,.buy{
+ background:#111;
+ color:white;
+ border:0;
+ padding:12px 20px;
+ border-radius:5px;
+ cursor:pointer;
+}
+
+.hero button{
+ background:white;
+ color:#111;
+}
+
 section{padding:25px 15px}
+
 h2{text-align:center}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:900px;margin:auto}
-.item{background:white;padding:12px;border-radius:10px;text-align:center}
-.item img{width:100%;height:170px;object-fit:cover;border-radius:7px}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px;
+ max-width:900px;
+ margin:auto;
+}
+
+.item{
+ background:white;
+ padding:12px;
+ border-radius:10px;
+ text-align:center;
+}
+
+/* Front and back photo swipe gallery */
+.gallery{
+ display:flex;
+ overflow-x:auto;
+ scroll-snap-type:x mandatory;
+ gap:8px;
+ scrollbar-width:none;
+ -webkit-overflow-scrolling:touch;
+}
+
+.gallery::-webkit-scrollbar{display:none}
+
+.gallery img{
+ flex:0 0 100%;
+ width:100%;
+ height:210px;
+ object-fit:cover;
+ border-radius:7px;
+ scroll-snap-align:start;
+}
+
 .item p{color:#555}
-.price{font-weight:bold;font-size:18px}
+
+.price{
+ font-weight:bold;
+ font-size:18px;
+}
+
 .buy{width:100%}
-#cart,#order{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:10px}
-input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:5px;font-size:15px}
-.submit{width:100%;background:#111;color:white;padding:15px;border:0;border-radius:5px;font-size:16px}
-footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
-.status{text-align:center;padding:20px;color:#555}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+#cart,#order{
+ max-width:600px;
+ margin:20px auto;
+ background:white;
+ padding:20px;
+ border-radius:10px;
+}
+
+input,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #ccc;
+ border-radius:5px;
+ font-size:15px;
+}
+
+.submit{
+ width:100%;
+ background:#111;
+ color:white;
+ padding:15px;
+ border:0;
+ border-radius:5px;
+ font-size:16px;
+}
+
+footer{
+ background:#111;
+ color:white;
+ text-align:center;
+ padding:25px;
+ margin-top:30px;
+}
+
+.status{
+ text-align:center;
+ padding:20px;
+ color:#555;
+}
+
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 
@@ -119,7 +248,7 @@ async function loadProducts(){
 
  const {data,error}=await db
   .from("Products")
-  .select("id,name,price,image,category,description")
+  .select("id,name,price,image,back_image,category,description")
   .order("created_at",{ascending:false});
 
  if(error){
@@ -149,13 +278,32 @@ async function loadProducts(){
   const card=document.createElement("div");
   card.className="item";
 
-  const img=document.createElement("img");
-  img.src=product.image || "https://placehold.co/400x300?text=Blankyhub";
-  img.alt=product.name || "Product";
+  /* Product photo gallery */
+  const gallery=document.createElement("div");
+  gallery.className="gallery";
 
-  img.onerror=()=>{
-   img.src="https://placehold.co/400x300?text=Image";
+  const frontImg=document.createElement("img");
+  frontImg.src=product.image || "https://placehold.co/400x300?text=Blankyhub";
+  frontImg.alt=(product.name || "Product")+" front view";
+
+  frontImg.onerror=()=>{
+   frontImg.src="https://placehold.co/400x300?text=Image";
   };
+
+  gallery.append(frontImg);
+
+  if(product.back_image){
+
+   const backImg=document.createElement("img");
+   backImg.src=product.back_image;
+   backImg.alt=(product.name || "Product")+" back view";
+
+   backImg.onerror=()=>{
+    backImg.src="https://placehold.co/400x300?text=Image";
+   };
+
+   gallery.append(backImg);
+  }
 
   const title=document.createElement("h3");
   title.textContent=product.name;
@@ -175,7 +323,7 @@ async function loadProducts(){
    add(product.name,Number(product.price));
   });
 
-  card.append(img,title,desc,price,button);
+  card.append(gallery,title,desc,price,button);
 
   if(isShoe){
    shoes.append(card);
@@ -244,25 +392,29 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
  "! Your order form is ready. Automatic order notifications will be connected after backend setup.";
 
 });
+
 /* Hidden Admin Shortcut */
-let logoTapCount = 0;
+let logoTapCount=0;
 let logoTapTimer;
 
-document.getElementById("brandLogo").addEventListener("click", () => {
-  logoTapCount++;
+document.getElementById("brandLogo").addEventListener("click",()=>{
 
-  clearTimeout(logoTapTimer);
+ logoTapCount++;
 
-  if (logoTapCount >= 5) {
-    logoTapCount = 0;
-    window.location.href = "./admin.html";
-    return;
-  }
+ clearTimeout(logoTapTimer);
 
-  logoTapTimer = setTimeout(() => {
-    logoTapCount = 0;
-  }, 1800);
+ if(logoTapCount>=5){
+  logoTapCount=0;
+  window.location.href="./admin.html";
+  return;
+ }
+
+ logoTapTimer=setTimeout(()=>{
+  logoTapCount=0;
+ },1800);
+
 });
+
 loadProducts();
 
 /* Blankyhub PWA registration */
