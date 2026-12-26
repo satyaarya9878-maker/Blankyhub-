@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#101010"/>
+  <rect x="105" y="145" width="302" height="285" rx="38"
+        fill="none" stroke="#ffffff" stroke-width="18"/>
+  <path d="M185 165v-30a71 71 0 0 1 142 0v30"
+        fill="none" stroke="#ffffff" stroke-width="18"
+        stroke-linecap="round"/>
+  <text x="256" y="335" text-anchor="middle"
+        font-family="Georgia,serif" font-size="145"
+        font-weight="bold" fill="#ffffff">B</text>
+  <text x="256" y="385" text-anchor="middle"
+        font-family="Arial,sans-serif" font-size="27"
+        letter-spacing="9" fill="#ffffff">BLANKYHUB</text>
+</svg>
