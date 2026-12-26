@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blankyhub Admin Panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:18px;background:#f5f5f5;color:#222;font-family:Arial}
@@ -21,8 +22,11 @@ button:disabled{opacity:.5}
 .item img{width:65px;height:65px;object-fit:cover;float:right;border-radius:8px}
 #panel{display:none}
 #loginMsg,#msg{overflow-wrap:anywhere;color:#b3261e}
+#uploadMsg{color:#167a39;font-size:14px}
+label{display:block;margin-top:12px;font-weight:bold}
 </style>
 </head>
+
 <body>
 <main>
 <h2>Blankyhub Admin</h2>
@@ -38,12 +42,19 @@ button:disabled{opacity:.5}
 <section id="panel">
 <div class="card">
 <h3 id="heading">Add New Product</h3>
+
 <input id="name" placeholder="Product Name">
 <input id="price" type="number" placeholder="Price ₹">
-<input id="image" placeholder="Product Image URL">
+
+<label for="imageFile">Choose Product Photo</label>
+<input id="imageFile" type="file" accept="image/*">
+<p id="uploadMsg"></p>
+
+<input id="image" placeholder="Product Image URL (optional)">
 <input id="category" placeholder="Category">
 <textarea id="description" placeholder="Product Description"></textarea>
-<button onclick="saveProduct()">Save Product</button>
+
+<button id="saveBtn" onclick="saveProduct()">Save Product</button>
 <button class="secondary" onclick="resetForm()">Clear</button>
 <p id="msg"></p>
 </div>
@@ -52,6 +63,7 @@ button:disabled{opacity:.5}
 <h3>Your Products</h3>
 <div id="products">Loading...</div>
 </div>
+
 <button class="danger" onclick="logoutAdmin()">Logout</button>
 </section>
 </main>
@@ -114,18 +126,32 @@ async function logoutAdmin(){
 async function loadProducts(){
  const box=document.getElementById("products");
  box.textContent="Loading products...";
- const {data,error}=await db.from("Products").select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
+
+ const {data,error}=await db.from("Products")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent=error.message;
+  return;
+ }
+
  box.innerHTML="";
- if(!data.length){box.textContent="No products added yet.";return;}
+
+ if(!data.length){
+  box.textContent="No products added yet.";
+  return;
+ }
 
  data.forEach(p=>{
   const div=document.createElement("div");
   div.className="item";
+
   const title=document.createElement("b");
   title.textContent=p.name;
+
   const price=document.createElement("p");
   price.textContent="₹"+p.price;
+
   div.append(title,price);
 
   if(p.image){
@@ -151,59 +177,130 @@ async function loadProducts(){
 }
 
 async function saveProduct(){
- const product={
-  name:document.getElementById("name").value.trim(),
-  price:Number(document.getElementById("price").value),
-  image:document.getElementById("image").value.trim(),
-  category:document.getElementById("category").value.trim(),
-  description:document.getElementById("description").value.trim()
- };
+ const btn=document.getElementById("saveBtn");
+ const file=document.getElementById("imageFile").files[0];
 
- if(!product.name||!product.price){
-  showMessage("msg","Enter product name and price.");
+ const name=document.getElementById("name").value.trim();
+ const price=Number(document.getElementById("price").value);
+
+ if(!name||!price||price<=0){
+  showMessage("msg","Enter valid product name and price.");
   return;
  }
 
- const result=editingId
-  ?await db.from("Products").update(product).eq("id",editingId)
-  :await db.from("Products").insert([product]);
+ btn.disabled=true;
+ btn.textContent="Please wait...";
 
- if(result.error){
-  showMessage("msg",result.error.message);
- }else{
-  showMessage("msg","Product saved successfully!");
-  resetForm();
-  loadProducts();
+ try{
+  let imageUrl=document.getElementById("image").value.trim();
+
+  if(file){
+   if(!file.type.startsWith("image/")){
+    showMessage("msg","Please choose an image file.");
+    return;
+   }
+
+   if(file.size>8*1024*1024){
+    showMessage("msg","Image must be smaller than 8 MB.");
+    return;
+   }
+
+   showMessage("uploadMsg","Uploading photo...");
+
+   const ext=(file.name.split(".").pop()||"jpg")
+    .toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+
+   const path=Date.now()+"-"+Math.random()
+    .toString(36).slice(2)+"."+ext;
+
+   const {error:uploadError}=await db.storage
+    .from("product-images")
+    .upload(path,file,{
+     contentType:file.type,
+     upsert:false
+    });
+
+   if(uploadError){
+    showMessage("msg","Photo upload failed: "+uploadError.message);
+    return;
+   }
+
+   const {data:publicData}=db.storage
+    .from("product-images")
+    .getPublicUrl(path);
+
+   imageUrl=publicData.publicUrl;
+   showMessage("uploadMsg","Photo uploaded successfully!");
+  }
+
+  const product={
+   name:name,
+   price:price,
+   image:imageUrl,
+   category:document.getElementById("category").value.trim(),
+   description:document.getElementById("description").value.trim()
+  };
+
+  const result=editingId
+   ?await db.from("Products").update(product).eq("id",editingId)
+   :await db.from("Products").insert([product]);
+
+  if(result.error){
+   showMessage("msg",result.error.message);
+  }else{
+   showMessage("msg","Product saved successfully!");
+   resetForm();
+   loadProducts();
+  }
+
+ }catch(e){
+  showMessage("msg","Error: "+e.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Save Product";
  }
 }
 
 function editProduct(p){
  editingId=p.id;
+
  ["name","price","image","category","description"].forEach(k=>{
   document.getElementById(k).value=p[k]||"";
  });
+
+ document.getElementById("imageFile").value="";
+ showMessage("uploadMsg","");
+
  document.getElementById("heading").textContent="Edit Product";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function deleteProduct(id){
  if(!confirm("Delete this product?"))return;
+
  const {error}=await db.from("Products").delete().eq("id",id);
+
  if(error)alert(error.message);
  else loadProducts();
 }
 
 function resetForm(){
  editingId=null;
+
  ["name","price","image","category","description"].forEach(k=>{
   document.getElementById(k).value="";
  });
+
+ document.getElementById("imageFile").value="";
  document.getElementById("heading").textContent="Add New Product";
+
  showMessage("msg","");
+ showMessage("uploadMsg","");
 }
 
 if(window.supabase){
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
  db.auth.getSession().then(({data,error})=>{
   if(error)showMessage("loginMsg",error.message);
   else if(data.session)showPanel();
