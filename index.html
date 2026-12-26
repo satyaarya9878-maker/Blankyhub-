@@ -4,11 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Blankyhub - Your fashion destination. Shop clothes, shoes and more.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blankyhub">
+
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+
 <title>Blankyhub | Fashion Store</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f7f7f7;color:#171717}
@@ -36,6 +44,7 @@ footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30p
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -78,12 +87,14 @@ footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30p
 <section id="order">
 <h2>📦 CUSTOMER DETAILS</h2>
 <p>Fill your details to submit your order.</p>
+
 <form id="orderForm">
 <input id="customerName" placeholder="Your Full Name" required>
 <input id="phone" type="tel" placeholder="Your Mobile Number" required>
 <textarea id="address" placeholder="Full Delivery Address" required></textarea>
 <button class="submit" type="submit">SUBMIT ORDER</button>
 </form>
+
 <p id="result"></p>
 </section>
 
@@ -102,6 +113,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let cart=[];
 
 async function loadProducts(){
+
  const loading=document.getElementById("loading");
  loading.textContent="Loading products...";
 
@@ -117,6 +129,7 @@ async function loadProducts(){
 
  const clothes=document.getElementById("clothesGrid");
  const shoes=document.getElementById("shoesGrid");
+
  clothes.replaceChildren();
  shoes.replaceChildren();
 
@@ -126,9 +139,12 @@ async function loadProducts(){
  }
 
  data.forEach(product=>{
+
   const category=(product.category||"").toLowerCase();
-  const isShoe=category.includes("shoe") ||
-               category.includes("footwear");
+
+  const isShoe=
+   category.includes("shoe") ||
+   category.includes("footwear");
 
   const card=document.createElement("div");
   card.className="item";
@@ -136,7 +152,10 @@ async function loadProducts(){
   const img=document.createElement("img");
   img.src=product.image || "https://placehold.co/400x300?text=Blankyhub";
   img.alt=product.name || "Product";
-  img.onerror=()=>{img.src="https://placehold.co/400x300?text=Image";};
+
+  img.onerror=()=>{
+   img.src="https://placehold.co/400x300?text=Image";
+  };
 
   const title=document.createElement("h3");
   title.textContent=product.name;
@@ -151,7 +170,10 @@ async function loadProducts(){
   const button=document.createElement("button");
   button.className="buy";
   button.textContent="Add to Cart";
-  button.addEventListener("click",()=>add(product.name,Number(product.price)));
+
+  button.addEventListener("click",()=>{
+   add(product.name,Number(product.price));
+  });
 
   card.append(img,title,desc,price,button);
 
@@ -160,6 +182,7 @@ async function loadProducts(){
   }else{
    clothes.append(card);
   }
+
  });
 
  loading.textContent=data.length+" products available";
@@ -171,6 +194,7 @@ function add(name,price){
 }
 
 function showCart(){
+
  const box=document.getElementById("cartItems");
  box.replaceChildren();
 
@@ -179,20 +203,25 @@ function showCart(){
  if(cart.length===0){
   box.textContent="Your cart is empty.";
  }else{
+
   cart.forEach((item,index)=>{
+
    const row=document.createElement("p");
    row.textContent=item.name+" - ₹"+item.price+" ";
 
    const btn=document.createElement("button");
    btn.textContent="Remove";
+
    btn.onclick=()=>removeItem(index);
 
    row.append(btn);
    box.append(row);
+
   });
  }
 
  const total=cart.reduce((sum,item)=>sum+item.price,0);
+
  document.getElementById("total").textContent="Total: ₹"+total;
 }
 
@@ -202,6 +231,7 @@ function removeItem(index){
 }
 
 document.getElementById("orderForm").addEventListener("submit",function(e){
+
  e.preventDefault();
 
  if(cart.length===0){
@@ -212,9 +242,26 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
  document.getElementById("result").textContent=
  "Thank you "+document.getElementById("customerName").value+
  "! Your order form is ready. Automatic order notifications will be connected after backend setup.";
+
 });
 
 loadProducts();
+
+/* Blankyhub PWA registration */
+if("serviceWorker" in navigator){
+
+ window.addEventListener("load",()=>{
+
+  navigator.serviceWorker
+   .register("./service-worker.js")
+   .catch(error=>{
+    console.log("Service worker registration failed:",error);
+   });
+
+ });
+
+}
 </script>
+
 </body>
 </html>
