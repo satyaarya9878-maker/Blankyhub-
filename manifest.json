@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Blankyhub",
+  "short_name": "Blankyhub",
+  "description": "Your fashion destination. Shop clothes, shoes and more.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
