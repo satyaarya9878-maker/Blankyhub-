@@ -23,6 +23,9 @@ button:disabled{opacity:.5}
 #loginMsg,#msg{overflow-wrap:anywhere;color:#b3261e}
 #uploadMsg{color:#167a39;font-size:14px}
 label{display:block;margin-top:12px;font-weight:bold}
+.sizes{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.sizes label{display:flex;align-items:center;gap:6px;margin:0;font-weight:normal}
+.sizes input{width:auto;margin:0}
 .preview{width:100px;height:100px;object-fit:cover;border-radius:8px;display:none}
 .order{border-top:1px solid #ddd;padding:16px 0;overflow-wrap:anywhere}
 .order h4{margin:5px 0 10px}
@@ -61,6 +64,22 @@ label{display:block;margin-top:12px;font-weight:bold}
 <input id="category" placeholder="Category">
 <textarea id="description" placeholder="Product Description"></textarea>
 
+<label>Available Sizes (select all that apply)</label>
+<p class="small">Clothes: S, M, L, XL, XXL | Shoes: 6, 7, 8, 9, 10</p>
+
+<div class="sizes" id="sizeOptions">
+<label><input type="checkbox" value="S"> S</label>
+<label><input type="checkbox" value="M"> M</label>
+<label><input type="checkbox" value="L"> L</label>
+<label><input type="checkbox" value="XL"> XL</label>
+<label><input type="checkbox" value="XXL"> XXL</label>
+<label><input type="checkbox" value="6"> 6</label>
+<label><input type="checkbox" value="7"> 7</label>
+<label><input type="checkbox" value="8"> 8</label>
+<label><input type="checkbox" value="9"> 9</label>
+<label><input type="checkbox" value="10"> 10</label>
+</div>
+
 <button id="saveBtn" onclick="saveProduct()">Save Product</button>
 <button class="secondary" onclick="resetForm()">Clear</button>
 <p id="msg"></p>
@@ -98,6 +117,7 @@ function showMessage(id,message){
 function previewImage(inputId,previewId){
  const file=document.getElementById(inputId).files[0];
  const preview=document.getElementById(previewId);
+
  if(file){
   preview.src=URL.createObjectURL(file);
   preview.style.display="block";
@@ -110,6 +130,7 @@ function previewImage(inputId,previewId){
 document.getElementById("frontFile").addEventListener("change",()=>{
  previewImage("frontFile","frontPreview");
 });
+
 document.getElementById("backFile").addEventListener("change",()=>{
  previewImage("backFile","backPreview");
 });
@@ -123,6 +144,7 @@ async function loginAdmin(){
   showMessage("loginMsg","Connection not ready. Refresh the page.");
   return;
  }
+
  if(!email||!password){
   showMessage("loginMsg","Enter your email and password.");
   return;
@@ -134,11 +156,14 @@ async function loginAdmin(){
 
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
+
   if(error){
    showMessage("loginMsg",error.message);
    return;
   }
+
   showPanel();
+
  }catch(e){
   showMessage("loginMsg","Login error: "+e.message);
  }finally{
@@ -172,6 +197,7 @@ async function loadProducts(){
  }
 
  box.replaceChildren();
+
  if(!data.length){
   box.textContent="No products added yet.";
   return;
@@ -187,6 +213,7 @@ async function loadProducts(){
    img.alt="Front photo";
    div.append(img);
   }
+
   if(p.back_image){
    const img=document.createElement("img");
    img.src=p.back_image;
@@ -196,9 +223,14 @@ async function loadProducts(){
 
   const title=document.createElement("b");
   title.textContent=p.name;
+
   const price=document.createElement("p");
   price.textContent="₹"+p.price;
-  div.append(title,price);
+
+  const sizes=document.createElement("p");
+  sizes.textContent="Sizes: "+((p.sizes||[]).join(", ")||"Not set");
+
+  div.append(title,price,sizes);
 
   const edit=document.createElement("button");
   edit.className="secondary";
@@ -218,6 +250,7 @@ async function loadProducts(){
 async function loadOrders(){
  const box=document.getElementById("orders");
  const btn=document.getElementById("refreshOrdersBtn");
+
  box.textContent="Loading customer orders...";
  btn.disabled=true;
  showMessage("ordersMsg","Checking for new orders...");
@@ -234,7 +267,7 @@ async function loadOrders(){
 
   box.replaceChildren();
 
-  if(!data || data.length===0){
+  if(!data||data.length===0){
    box.textContent="No customer orders yet.";
    showMessage("ordersMsg","No orders found.");
    return;
@@ -274,11 +307,13 @@ async function loadOrders(){
    div.append(itemsTitle);
 
    const items=Array.isArray(order.items)?order.items:[];
+
    if(items.length){
     items.forEach(item=>{
      const line=document.createElement("p");
      line.textContent=(item.name||"Product")+
       " | ₹"+(item.price||0)+
+      " | Size: "+(item.size||"Not selected")+
       " | Qty: "+(item.quantity||1);
      div.append(line);
     });
@@ -310,22 +345,27 @@ async function loadOrders(){
 
 async function uploadPhoto(file,label){
  if(!file)return null;
+
  if(!file.type.startsWith("image/")){
   throw new Error(label+" must be an image.");
  }
+
  if(file.size>8*1024*1024){
   throw new Error(label+" must be smaller than 8 MB.");
  }
 
  const ext=(file.name.split(".").pop()||"jpg")
   .toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+
  const path=Date.now()+"-"+Math.random()
   .toString(36).slice(2)+"-"+label.toLowerCase()+"."+ext;
 
  const {error}=await db.storage.from("product-images")
   .upload(path,file,{contentType:file.type,upsert:false});
 
- if(error)throw new Error(label+" upload failed: "+error.message);
+ if(error){
+  throw new Error(label+" upload failed: "+error.message);
+ }
 
  const {data}=db.storage.from("product-images").getPublicUrl(path);
  return data.publicUrl;
@@ -342,12 +382,23 @@ async function saveProduct(){
   showMessage("msg","Enter valid product name and price.");
   return;
  }
+
  if(!frontFile&&!existingFront){
   showMessage("msg","Front photo is compulsory.");
   return;
  }
+
  if(!backFile&&!existingBack){
   showMessage("msg","Back photo is compulsory.");
+  return;
+ }
+
+ const selectedSizes=Array.from(
+  document.querySelectorAll("#sizeOptions input:checked")
+ ).map(x=>x.value);
+
+ if(!selectedSizes.length){
+  showMessage("msg","Select at least one available size.");
   return;
  }
 
@@ -360,8 +411,13 @@ async function saveProduct(){
   let frontUrl=existingFront;
   let backUrl=existingBack;
 
-  if(frontFile)frontUrl=await uploadPhoto(frontFile,"front");
-  if(backFile)backUrl=await uploadPhoto(backFile,"back");
+  if(frontFile){
+   frontUrl=await uploadPhoto(frontFile,"front");
+  }
+
+  if(backFile){
+   backUrl=await uploadPhoto(backFile,"back");
+  }
 
   const product={
    name:name,
@@ -369,7 +425,8 @@ async function saveProduct(){
    image:frontUrl,
    back_image:backUrl,
    category:document.getElementById("category").value.trim(),
-   description:document.getElementById("description").value.trim()
+   description:document.getElementById("description").value.trim(),
+   sizes:selectedSizes
   };
 
   const result=editingId
@@ -379,11 +436,12 @@ async function saveProduct(){
   if(result.error){
    showMessage("msg",result.error.message);
   }else{
-   showMessage("uploadMsg","Both photos uploaded successfully!");
+   showMessage("uploadMsg","Photos uploaded successfully!");
    showMessage("msg","Product saved successfully!");
    resetForm();
    loadProducts();
   }
+
  }catch(e){
   showMessage("msg",e.message);
  }finally{
@@ -401,6 +459,10 @@ function editProduct(p){
   document.getElementById(k).value=p[k]||"";
  });
 
+ document.querySelectorAll("#sizeOptions input").forEach(x=>{
+  x.checked=(p.sizes||[]).includes(x.value);
+ });
+
  document.getElementById("frontFile").value="";
  document.getElementById("backFile").value="";
 
@@ -410,12 +472,16 @@ function editProduct(p){
  if(existingFront){
   fp.src=existingFront;
   fp.style.display="block";
- }else{fp.style.display="none";}
+ }else{
+  fp.style.display="none";
+ }
 
  if(existingBack){
   bp.src=existingBack;
   bp.style.display="block";
- }else{bp.style.display="none";}
+ }else{
+  bp.style.display="none";
+ }
 
  showMessage("uploadMsg","Select a new photo only if you want to replace it.");
  document.getElementById("heading").textContent="Edit Product";
@@ -424,9 +490,14 @@ function editProduct(p){
 
 async function deleteProduct(id){
  if(!confirm("Delete this product?"))return;
+
  const {error}=await db.from("Products").delete().eq("id",id);
- if(error)alert(error.message);
- else loadProducts();
+
+ if(error){
+  alert(error.message);
+ }else{
+  loadProducts();
+ }
 }
 
 function resetForm(){
@@ -436,6 +507,10 @@ function resetForm(){
 
  ["name","price","category","description"].forEach(k=>{
   document.getElementById(k).value="";
+ });
+
+ document.querySelectorAll("#sizeOptions input").forEach(x=>{
+  x.checked=false;
  });
 
  document.getElementById("frontFile").value="";
@@ -454,9 +529,13 @@ function resetForm(){
 
 if(window.supabase){
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
  db.auth.getSession().then(({data,error})=>{
-  if(error)showMessage("loginMsg",error.message);
-  else if(data.session)showPanel();
+  if(error){
+   showMessage("loginMsg",error.message);
+  }else if(data.session){
+   showPanel();
+  }
  });
 }else{
  showMessage("loginMsg","Supabase connection failed. Refresh the page.");
