@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
- <meta name="google-site-verification" content="yqM1aUwEonPZOKXMqVhMd-x0vxpHJHhXVWV-msSnhM0" />
+<meta name="google-site-verification" content="yqM1aUwEonPZOKXMqVhMd-x0vxpHJHhXVWV-msSnhM0" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
 <meta name="description" content="Blankyhub - Your fashion destination.">
@@ -36,12 +36,10 @@ h2{text-align:center}
 .item p{color:#555}
 .price{font-weight:bold;font-size:18px}
 .buy{width:100%}
+.buy:disabled{opacity:.5;cursor:not-allowed}
+.size-select{width:100%;padding:12px;margin:8px 0 12px;border:1px solid #ccc;border-radius:7px;background:white;color:#171717;font-size:15px}
 #cart,#order{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:10px}
-input,select,textarea{
- width:100%;padding:14px;margin:7px 0 14px;
- border:1px solid #ccc;border-radius:7px;font-size:15px;
- background:white;color:#171717
-}
+input,select,textarea{width:100%;padding:14px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px;font-size:15px;background:white;color:#171717}
 label{font-size:14px;font-weight:bold}
 .submit{width:100%;background:#111;color:white;padding:15px;border:0;border-radius:7px;font-size:16px;cursor:pointer}
 .submit:disabled{opacity:.6;cursor:not-allowed}
@@ -49,61 +47,28 @@ footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30p
 .status{text-align:center;padding:20px;color:#555}
 #result{text-align:center;color:#b00020}
 #order>p{text-align:center;color:#666}
-
-/* ORDER SUCCESS SCREEN */
-#successScreen{
- display:none;position:fixed;inset:0;z-index:1000;
- background:#fff;overflow-y:auto;
- align-items:center;justify-content:center;
- padding:25px 18px;text-align:center
-}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.cart-row p{margin:0;line-height:1.5}
+.cart-row button{padding:7px 10px;border:1px solid #ccc;border-radius:5px;background:white;color:#111}
+#successScreen{display:none;position:fixed;inset:0;z-index:1000;background:#fff;overflow-y:auto;align-items:center;justify-content:center;padding:25px 18px;text-align:center}
 #successScreen.show{display:flex}
 .success-card{width:100%;max-width:430px;margin:auto}
-.tick-circle{
- width:92px;height:92px;background:#111;
- border-radius:50%;margin:0 auto 25px;
- display:flex;align-items:center;justify-content:center;
- animation:tickPop .65s ease both
-}
+.tick-circle{width:92px;height:92px;background:#111;border-radius:50%;margin:0 auto 25px;display:flex;align-items:center;justify-content:center;animation:tickPop .65s ease both}
 .tick-circle svg{width:48px;height:48px}
-.tick-circle path{
- stroke:#fff;stroke-width:5;fill:none;
- stroke-linecap:round;stroke-linejoin:round;
- stroke-dasharray:60;stroke-dashoffset:60;
- animation:drawTick .65s .4s ease forwards
-}
-@keyframes tickPop{
- 0%{transform:scale(.2);opacity:0}
- 70%{transform:scale(1.12);opacity:1}
- 100%{transform:scale(1)}
-}
+.tick-circle path{stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:drawTick .65s .4s ease forwards}
+@keyframes tickPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes drawTick{to{stroke-dashoffset:0}}
-.success-title{
- font-size:30px;font-weight:800;margin:12px 0;
- letter-spacing:.3px
-}
+.success-title{font-size:30px;font-weight:800;margin:12px 0;letter-spacing:.3px}
 .success-welcome{font-size:19px;font-weight:bold;margin:15px 0}
 .success-text{color:#666;line-height:1.7;font-size:15px}
-.delivery-box{
- background:#f4f4f4;border-radius:12px;
- padding:16px;margin:23px 0;
- font-weight:bold;line-height:1.7
-}
+.delivery-box{background:#f4f4f4;border-radius:12px;padding:16px;margin:23px 0;font-weight:bold;line-height:1.7}
 .delivery-box span{font-size:21px}
 .thanks{font-size:19px;font-weight:bold;margin-top:22px}
-.brand-bottom{
- margin-top:28px;border-top:1px solid #eee;
- padding-top:18px;font-weight:bold;letter-spacing:4px
-}
+.brand-bottom{margin-top:28px;border-top:1px solid #eee;padding-top:18px;font-weight:bold;letter-spacing:4px}
 .success-emoji{font-size:24px;margin:12px 0}
-.continue-btn{
- width:100%;padding:15px;background:#111;color:white;
- border:0;border-radius:7px;font-size:15px;
- font-weight:bold;margin-top:22px;cursor:pointer
-}
-@media(min-width:650px){
- .grid{grid-template-columns:repeat(3,1fr)}
-}
+.continue-btn{width:100%;padding:15px;background:#111;color:white;border:0;border-radius:7px;font-size:15px;font-weight:bold;margin-top:22px;cursor:pointer}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:360px){.grid{gap:10px}.item{padding:9px}.gallery img{height:175px}}
 </style>
 </head>
 
@@ -150,73 +115,37 @@ footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30p
 <p>Fill your details to submit your order.</p>
 
 <form id="orderForm">
-
 <label for="customerName">1. Full Name</label>
-<input id="customerName" type="text"
-placeholder="Enter your full name" required maxlength="80">
+<input id="customerName" type="text" placeholder="Enter your full name" required maxlength="80">
 
 <label for="phone">2. Mobile Number</label>
-<input id="phone" type="tel" inputmode="numeric"
-placeholder="Enter 10 digit mobile number"
-pattern="[6-9][0-9]{9}" maxlength="10" required>
+<input id="phone" type="tel" inputmode="numeric" placeholder="Enter 10 digit mobile number" pattern="[6-9][0-9]{9}" maxlength="10" required>
 
 <label for="state">3. State</label>
 <select id="state" required>
 <option value="">Select your state</option>
-<option>Andhra Pradesh</option>
-<option>Arunachal Pradesh</option>
-<option>Assam</option>
-<option>Bihar</option>
-<option>Chhattisgarh</option>
-<option>Goa</option>
-<option>Gujarat</option>
-<option>Haryana</option>
-<option>Himachal Pradesh</option>
-<option>Jharkhand</option>
-<option>Karnataka</option>
-<option>Kerala</option>
-<option>Madhya Pradesh</option>
-<option>Maharashtra</option>
-<option>Manipur</option>
-<option>Meghalaya</option>
-<option>Mizoram</option>
-<option>Nagaland</option>
-<option>Odisha</option>
-<option>Punjab</option>
-<option>Rajasthan</option>
-<option>Sikkim</option>
-<option>Tamil Nadu</option>
-<option>Telangana</option>
-<option>Tripura</option>
-<option>Uttar Pradesh</option>
-<option>Uttarakhand</option>
-<option>West Bengal</option>
-<option>Andaman and Nicobar Islands</option>
-<option>Chandigarh</option>
-<option>Dadra and Nagar Haveli and Daman and Diu</option>
-<option>Delhi</option>
-<option>Jammu and Kashmir</option>
-<option>Ladakh</option>
-<option>Lakshadweep</option>
-<option>Puducherry</option>
+<option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+<option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option>
+<option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+<option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+<option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option>
+<option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option>
+<option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+<option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option>
+<option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option>
+<option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option>
 </select>
 
 <label for="city">4. City</label>
 <input id="city" type="text" placeholder="Enter your city" required maxlength="80">
 
 <label for="pincode">5. PIN Code</label>
-<input id="pincode" type="text" inputmode="numeric"
-placeholder="Enter 6 digit PIN code"
-pattern="[0-9]{6}" maxlength="6" required>
+<input id="pincode" type="text" inputmode="numeric" placeholder="Enter 6 digit PIN code" pattern="[0-9]{6}" maxlength="6" required>
 
 <label for="house">6. House No. / Road Name</label>
-<textarea id="house" rows="3"
-placeholder="House number, street, road, area, landmark"
-required maxlength="300"></textarea>
+<textarea id="house" rows="3" placeholder="House number, street, road, area, landmark" required maxlength="300"></textarea>
 
-<button class="submit" id="submitButton" type="submit">
-SUBMIT ORDER
-</button>
+<button class="submit" id="submitButton" type="submit">SUBMIT ORDER</button>
 </form>
 <p id="result" role="status"></p>
 </section>
@@ -227,46 +156,20 @@ SUBMIT ORDER
 <p>Thank you for shopping with us!</p>
 </footer>
 
-<!-- ORDER SUCCESS PAGE -->
 <div id="successScreen" role="status" aria-live="polite">
  <div class="success-card">
-
   <div class="tick-circle">
-   <svg viewBox="0 0 52 52" aria-hidden="true">
-    <path d="M12 27 L22 37 L41 16"/>
-   </svg>
+   <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M12 27 L22 37 L41 16"/></svg>
   </div>
-
   <div class="success-title">Order Confirmed!</div>
   <div class="success-emoji">🎉 🛍️ ❤️</div>
-
-  <div class="success-welcome" id="welcomeName">
-   Welcome to Blankyhub!
-  </div>
-
-  <p class="success-text">
-   Your order has been successfully submitted to Blankyhub.
-   Thank you for choosing us!
-  </p>
-
-  <div class="delivery-box">
-   🚚 Your order will be delivered<br>
-   <span>Within 7 Days</span>
-  </div>
-
-  <p class="success-text">
-   Our team will contact you soon.<br>
-   We appreciate your trust in us.
-  </p>
-
+  <div class="success-welcome" id="welcomeName">Welcome to Blankyhub!</div>
+  <p class="success-text">Your order has been successfully submitted to Blankyhub. Thank you for choosing us!</p>
+  <div class="delivery-box">🚚 Your order will be delivered<br><span>Within 7 Days</span></div>
+  <p class="success-text">Our team will contact you soon.<br>We appreciate your trust in us.</p>
   <div class="thanks">✨ Thanks for Shopping! ✨</div>
-
   <div class="brand-bottom">BLANKYHUB 🖤</div>
-
-  <button class="continue-btn" onclick="continueShopping()">
-   CONTINUE SHOPPING
-  </button>
-
+  <button class="continue-btn" onclick="continueShopping()">CONTINUE SHOPPING</button>
  </div>
 </div>
 
@@ -282,7 +185,7 @@ async function loadProducts(){
  loading.textContent="Loading products...";
 
  const {data,error}=await db.from("Products")
-  .select("id,name,price,image,back_image,category,description")
+  .select("id,name,price,image,back_image,category,description,sizes")
   .order("created_at",{ascending:false});
 
  if(error){
@@ -334,24 +237,61 @@ async function loadProducts(){
   price.className="price";
   price.textContent="₹"+product.price;
 
+  const sizeSelect=document.createElement("select");
+  sizeSelect.className="size-select";
+  sizeSelect.setAttribute("aria-label","Select size for "+(product.name||"product"));
+
+  const sizePrompt=document.createElement("option");
+  sizePrompt.value="";
+  sizePrompt.textContent="Select Size";
+  sizeSelect.append(sizePrompt);
+
+  const availableSizes=Array.isArray(product.sizes)?product.sizes:[];
+  availableSizes.forEach(size=>{
+   const option=document.createElement("option");
+   option.value=size;
+   option.textContent=size;
+   sizeSelect.append(option);
+  });
+
   const button=document.createElement("button");
   button.className="buy";
   button.textContent="Add to Cart";
-  button.addEventListener("click",()=>add(product));
+  button.disabled=true;
 
-  card.append(gallery,title,desc,price,button);
+  if(availableSizes.length===0){
+   button.textContent="Sizes unavailable";
+   sizePrompt.textContent="Sizes not added yet";
+  }
+
+  sizeSelect.addEventListener("change",()=>{
+   button.disabled=!sizeSelect.value;
+  });
+
+  button.addEventListener("click",()=>{
+   if(!sizeSelect.value){
+    alert("Please select a size first.");
+    return;
+   }
+   add(product,sizeSelect.value);
+   sizeSelect.value="";
+   button.disabled=true;
+  });
+
+  card.append(gallery,title,desc,price,sizeSelect,button);
   if(isShoe){shoes.append(card);}else{clothes.append(card);}
  });
 
  loading.textContent=data.length+" products available";
 }
 
-function add(product){
+function add(product,selectedSize){
  cart.push({
   id:product.id,
   name:product.name,
   price:Number(product.price),
-  quantity:1
+  quantity:1,
+  size:selectedSize
  });
  showCart();
 }
@@ -365,15 +305,18 @@ function showCart(){
   box.textContent="Your cart is empty.";
  }else{
   cart.forEach((item,index)=>{
-   const row=document.createElement("p");
-   row.textContent=item.name+" - ₹"+item.price+" ";
+   const row=document.createElement("div");
+   row.className="cart-row";
+
+   const details=document.createElement("p");
+   details.textContent=item.name+" | Size: "+item.size+" | ₹"+item.price;
 
    const btn=document.createElement("button");
    btn.textContent="Remove";
    btn.type="button";
    btn.onclick=()=>removeItem(index);
 
-   row.append(btn);
+   row.append(details,btn);
    box.append(row);
   });
  }
@@ -409,28 +352,23 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   result.textContent="Please fill all customer details.";
   return;
  }
-
  if(!/^[6-9][0-9]{9}$/.test(phone)){
   result.textContent="Please enter a valid 10 digit mobile number.";
   return;
  }
-
  if(!/^[0-9]{6}$/.test(pincode)){
   result.textContent="Please enter a valid 6 digit PIN code.";
   return;
  }
 
- const address=
-  "State: "+state+
-  ", City: "+city+
-  ", PIN Code: "+pincode+
-  ", House No./Road Name: "+house;
+ const address="State: "+state+", City: "+city+", PIN Code: "+pincode+", House No./Road Name: "+house;
 
  const items=cart.map(item=>({
   product_id:item.id,
   name:item.name,
   price:item.price,
-  quantity:item.quantity
+  quantity:item.quantity,
+  size:item.size
  }));
 
  const total=cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
@@ -451,14 +389,11 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
 
   if(error) throw error;
 
-  document.getElementById("welcomeName").textContent=
-   "Welcome to Blankyhub, "+customerName+"!";
-
+  document.getElementById("welcomeName").textContent="Welcome to Blankyhub, "+customerName+"!";
   cart=[];
   showCart();
   document.getElementById("orderForm").reset();
   result.textContent="";
-
   document.getElementById("successScreen").classList.add("show");
   window.scrollTo({top:0,behavior:"smooth"});
 
@@ -483,13 +418,11 @@ let logoTapTimer;
 document.getElementById("brandLogo").addEventListener("click",()=>{
  logoTapCount++;
  clearTimeout(logoTapTimer);
-
  if(logoTapCount>=5){
   logoTapCount=0;
   window.location.href="./admin.html";
   return;
  }
-
  logoTapTimer=setTimeout(()=>{logoTapCount=0;},1800);
 });
 
